@@ -1,0 +1,75 @@
+version: '3.8'
+services:
+
+  brokerA:
+    image: confluentinc/cp-kafka:${TAG}
+    container_name: brokerA
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker, controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@brokerA:13091
+      KAFKA_LISTENERS: PLAINTEXT://brokerA:9092,CONTROLLER://brokerA:13091
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://brokerA:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LOG_DIRS: /tmp/kraft-broker-logs
+      KAFKA_CLUSTER_ID: kraft-cluster-A
+      KAFKA_CONTROLLER_BOOTSTRAP_SERVERS: brokerA:13091
+    ports:
+      - 9092:9092
+      - 13091:13091
+  
+  brokerB:
+    image: confluentinc/cp-kafka:${TAG}
+    container_name: brokerB
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker, controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@brokerB:23091
+      KAFKA_LISTENERS: PLAINTEXT://brokerB:29092,CONTROLLER://brokerB:23091
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://brokerB:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LOG_DIRS: /tmp/kraft-broker-logs
+      KAFKA_CLUSTER_ID: kraft-cluster-B
+      KAFKA_CONTROLLER_BOOTSTRAP_SERVERS: brokerB:23091
+    ports:
+      - 29092:29092
+      - 23091:23091
+
+  kafka-connect:
+    build:
+      context: kafka-connect/
+      dockerfile: Dockerfile
+    container_name: kafka-connect
+    depends_on:
+      - brokerA
+      - brokerB
+    ports:
+      - 8083:8083
+    environment:
+      CUB_CLASSPATH: '/usr/share/java/confluent-security/connect/*:/usr/share/java/kafka/*:/usr/share/java/cp-base-new/*'
+      CLASSPATH: "/usr/share/java/monitoring-interceptors/*"
+      CONNECT_BOOTSTRAP_SERVERS: "brokerA:9092"
+      CONNECT_LISTENERS: http://0.0.0.0:8083
+      CONNECT_GROUP_ID: kafka-connect
+      CONNECT_CONFIG_STORAGE_TOPIC: _kafka-connect-configs
+      CONNECT_OFFSET_STORAGE_TOPIC: _kafka-connect-offsets
+      CONNECT_STATUS_STORAGE_TOPIC: _kafka-connect-status
+      CONNECT_KEY_CONVERTER: io.confluent.connect.avro.AvroConverter
+      CONNECT_KEY_CONVERTER_SCHEMA_REGISTRY_URL: 'http://schema-registry:8081'
+      CONNECT_VALUE_CONVERTER: io.confluent.connect.avro.AvroConverter
+      CONNECT_VALUE_CONVERTER_SCHEMA_REGISTRY_URL: 'http://schema-registry:8081'
+      CONNECT_LOG4J_ROOT_LOGLEVEL: "INFO"
+      CONNECT_LOG4J_LOGGERS: "org.apache.kafka.connect.runtime.rest=WARN,org.reflections=ERROR,io.confluent.connect.replicator=INFO"
+      CONNECT_CONFIG_STORAGE_REPLICATION_FACTOR: "1"
+      CONNECT_OFFSET_STORAGE_REPLICATION_FACTOR: "1"
+      CONNECT_STATUS_STORAGE_REPLICATION_FACTOR: "1"
+      CONNECT_REST_ADVERTISED_HOST_NAME: "localhost"
+      CONNECT_PLUGIN_PATH: "usr/share/java,/usr/share/confluent-hub-components"
+      # connector.client.config.override.policy=Principal
+      CONNECT_CONNECTOR_CLIENT_CONFIG_OVERRIDE_POLICY: "All"
+    volumes:
+       - $PWD/scripts:/scripts
+    #   - $PWD/connect-plugins:/usr/share/confluent-hub-components
+       - $PWD/jars:/usr/share/confluent-hub-components/confluentinc-kafka-connect-jdbc/jars
