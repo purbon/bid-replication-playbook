@@ -1,6 +1,6 @@
 #!/bin/sh
 
-docker-compose up -d --build
+docker compose up -d --build
 
 echo "Example configuration:"
 echo "-> docker-compose exec kafka kafka-console-producer --broker-list kafka:9093 --producer.config /etc/kafka/consumer.properties --topic test"
@@ -9,13 +9,13 @@ echo "-> docker-compose exec kafka kafka-console-consumer --bootstrap-server kaf
 
 
 
-docker exec brokerA kafka-topics --bootstrap-server brokerA:9092 --create --topic __consumer_timestamps --partitions 3 --replication-factor 1
-docker exec brokerA kafka-topics --bootstrap-server brokerA:9092 --create --topic topic.topic.source --partitions 3 --replication-factor 1
+docker exec brokerA kafka-topics --bootstrap-server brokerA:29092 --create --topic __consumer_timestamps --partitions 3 --replication-factor 1
+docker exec brokerA kafka-topics --bootstrap-server brokerA:29092 --create --topic topic.topic.source --partitions 3 --replication-factor 1
 
-docker exec brokerA kafka-topics --bootstrap-server brokerB:29092 --create --topic source.in --partitions 3 --replication-factor 1
-docker exec brokerA kafka-topics --bootstrap-server brokerB:29092 --create --topic topic.topic.source --partitions 3 --replication-factor 1
+docker exec brokerA kafka-topics --bootstrap-server brokerB:39092 --create --topic source.in --partitions 3 --replication-factor 1
+docker exec brokerA kafka-topics --bootstrap-server brokerB:39092 --create --topic topic.topic.source --partitions 3 --replication-factor 1
 
 
-# docker-compose  exec kafka_a /opt/kafka/bin/kafka-console-producer.sh  --broker-list kafka_a:29092 --topic topic-topic-source
-
+# docker compose  exec brokerA kafka-console-producer  --bootstrap-server brokerA:29092 --topic topic.topic.source
+#  docker compose  exec brokerA kafka-console-producer  --bootstrap-server brokerB:3s9092 --topic topic.topic.source
 # docker exec kafka_b kafka-topics --bootstrap-server kafka_b:29093 --list
