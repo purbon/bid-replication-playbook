@@ -16,6 +16,8 @@ curl -i -X POST -H "Accept:application/json" \
                "confluent.topic.replication.factor": 1,
                "producer.override.bootstrap.servers": "brokerB:39092",
                "tasks.max": "2",
+               "topic.config.sync": "true",
+               "topic.config.sync.interval.ms": "100",
                "offset.translator.tasks.max": "1",
                "offset.translator.tasks.separate": "true",
                "offset.translator.batch.period.ms": "10000",

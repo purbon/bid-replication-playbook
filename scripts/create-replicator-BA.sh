@@ -17,6 +17,8 @@ curl -i -X POST -H "Accept:application/json" \
                "producer.override.bootstrap.servers": "brokerA:29092",
                "consumer.override.bootstrap.servers": "brokerB:39092",
                "tasks.max": "2",
+               "topic.config.sync": "true",
+               "topic.config.sync.interval.ms": "100",
                "offset.translator.tasks.max": "1",
                "offset.translator.tasks.separate": "true",
                "offset.translator.batch.period.ms": "10000",

@@ -16,6 +16,9 @@ docker exec brokerA kafka-topics --bootstrap-server brokerB:39092 --create --top
 docker exec brokerA kafka-topics --bootstrap-server brokerB:39092 --create --topic topic.topic.source --partitions 3 --replication-factor 1
 
 
+bash scripts/create-replicator-AB.sh
+bash scripts/create-replicator-BA.sh
+
 # docker compose  exec brokerA kafka-console-producer  --bootstrap-server brokerA:29092 --topic topic.topic.source
 # docker compose  exec brokerA kafka-console-producer  --bootstrap-server brokerB:39092 --topic topic.topic.source
 # docker exec kafka_b kafka-topics --bootstrap-server kafka_b:29093 --list
