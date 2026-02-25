@@ -1,0 +1,4 @@
+{
+  "bootstrap.servers": "localhost:19092",
+  "client.id": "scenario1"
+}

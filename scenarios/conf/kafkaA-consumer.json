@@ -1,0 +1,7 @@
+{
+  "bootstrap.servers": "localhost:19092",
+  "client.id": "scenario1",
+  "group.id": "scenario1-consumerA",
+  "auto.offset.reset": "earliest",
+  "enable.auto.commit": "false"
+}
